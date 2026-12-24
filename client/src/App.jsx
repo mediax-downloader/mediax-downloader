@@ -14,17 +14,37 @@ const platforms = [
 export default function App() {
   const [url, setUrl] = useState('');
   const [message, setMessage] = useState('');
+  const [mediaUrl, setMediaUrl] = useState('');
+  const [platform, setPlatform] = useState('');
   async function checkLink(e) {
     e.preventDefault();
-    if (!url.trim()) return setMessage('Please paste a link first.');
+
+    if (!url.trim()) {
+      setMediaUrl('');
+      return setMessage('Please paste a link first.');
+    }
+
     try {
-      const response = await fetch(`${import.meta.env.VITE_API_URL || 'http://localhost:4000'}/api/health`);
+      const response = await fetch(
+        'http://localhost:4000/api/validate-link',
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ url: url.trim() })
+        }
+      );
+
       const data = await response.json();
-      setMessage(data.message + ' Link processing will be added in the next step.');
-    } catch {
-      setMessage('Backend is not running yet. Start it using the setup steps below.');
+      setMessage(data.message || 'Link validation completed.');
+      setPlatform(data.platform || 'Unknown platform');
+    const isDirectMedia = /\.(mp4|webm|jpg|jpeg|png|gif|webp)(?:$|[?#])/i.test(url.trim());
+setMediaUrl(data.ok && isDirectMedia ? url.trim() : '');
+} catch {
+      setMediaUrl('');
+      setMessage('Backend connection failed. Please try again.');
     }
   }
+
   return <main>
     <nav className="nav"><a className="brand" href="#"><span className="brand-mark">M</span> Media<span>X</span></a><span className="nav-tag">SMART MEDIA TOOLS</span></nav>
     <section className="hero">
@@ -36,7 +56,9 @@ export default function App() {
         <div className="box-foot"><span><ShieldCheck size={14}/> Privacy-conscious</span><span>Links are not stored</span></div>
       </form>
       {message && <p className="notice">{message}</p>}
-      <div className="trust"><span><Zap size={16}/> Lightweight</span><span><Smartphone size={16}/> Mobile-first</span><span><ShieldCheck size={16}/> Permission-based</span></div>
+      {platform && <p className="notice">Platform: {platform}</p>}
+{mediaUrl && <a href={mediaUrl} download className="notice">⬇ Download Media</a>}     
+ <div className="trust"><span><Zap size={16}/> Lightweight</span><span><Smartphone size={16}/> Mobile-first</span><span><ShieldCheck size={16}/> Permission-based</span></div>
     </section>
     <section className="platform-section"><div className="section-heading"><div><div className="eyebrow">SUPPORTED PLATFORMS</div><h2>One place. Multiple platforms.</h2></div><p>Support depends on each platform's terms and available official methods.</p></div>
       <div className="grid">{platforms.map(({name,detail,icon:Icon})=><article className="platform" key={name}><div className="platform-icon"><Icon size={22}/></div><div><h3>{name}</h3><p>{detail}</p></div><span className="arrow">↗</span></article>)}</div>
