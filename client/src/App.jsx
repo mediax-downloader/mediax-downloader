@@ -32,7 +32,7 @@ async function checkLink(e) {
   setMediaUrl('');
 
   try {
-    const response = await fetch('http://localhost:4002/api/download', {
+const response = await fetch(`${import.meta.env.VITE_API_URL}/api/download`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ url: url.trim(), quality })
@@ -55,7 +55,7 @@ async function checkLink(e) {
       await new Promise(resolve => setTimeout(resolve, 500));
 
       const progressResponse = await fetch(
-        `http://localhost:4002/api/progress/${id}`
+`${import.meta.env.VITE_API_URL}/api/progress/${id}`
       );
 
       const progressData = await progressResponse.json();
@@ -73,10 +73,9 @@ async function checkLink(e) {
         }
 
         setProgress(100);
-        setMediaUrl(
-          `http://localhost:4002/api/downloads/${encodeURIComponent(progressData.filename)}`
-        );
-
+setMediaUrl(
+  `${import.meta.env.VITE_API_URL}/api/downloads/${encodeURIComponent(progressData.filename)}`
+);
         setMessage('Download completed successfully.');
         setDownloading(false);
         break;
