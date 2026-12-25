@@ -1,13 +1,11 @@
 import React, { useState } from 'react';
-import { ArrowDownToLine, Link2, ShieldCheck, Zap, Smartphone, Instagram, Youtube, Facebook, Music2, Twitter, Camera, Image } from 'lucide-react';
+import { ArrowDownToLine, Link2, ShieldCheck, Zap, Smartphone, Instagram, Youtube, Facebook, Twitter, Image } from 'lucide-react';
 
 const platforms = [
-  { name: 'Instagram', detail: 'Reels · Photos · Videos', icon: Instagram },
+{ name: 'Instagram', detail: 'Reels · Stories · Videos', icon: Instagram },
   { name: 'Facebook', detail: 'Videos · Reels', icon: Facebook },
-  { name: 'TikTok', detail: 'Videos', icon: Music2 },
   { name: 'YouTube', detail: 'Videos · Shorts', icon: Youtube },
   { name: 'Twitter / X', detail: 'Videos', icon: Twitter },
-  { name: 'Snapchat', detail: 'Permitted public content', icon: Camera },
   { name: 'Pinterest', detail: 'Pins · Videos', icon: Image }
 ];
 
@@ -16,35 +14,80 @@ export default function App() {
   const [message, setMessage] = useState('');
   const [mediaUrl, setMediaUrl] = useState('');
   const [platform, setPlatform] = useState('');
-  async function checkLink(e) {
-    e.preventDefault();
+  const [quality, setQuality] = useState('best');
+const [progress, setProgress] = useState(0);
+const [downloading, setDownloading] = useState(false);
+const [downloadSpeed, setDownloadSpeed] = useState('');
+async function checkLink(e) {
+  e.preventDefault();
 
-    if (!url.trim()) {
-      setMediaUrl('');
-      return setMessage('Please paste a link first.');
-    }
-
-    try {
-      const response = await fetch(
-        'http://localhost:4000/api/validate-link',
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ url: url.trim() })
-        }
-      );
-
-      const data = await response.json();
-      setMessage(data.message || 'Link validation completed.');
-      setPlatform(data.platform || 'Unknown platform');
-    const isDirectMedia = /\.(mp4|webm|jpg|jpeg|png|gif|webp)(?:$|[?#])/i.test(url.trim());
-setMediaUrl(data.ok && isDirectMedia ? url.trim() : '');
-} catch {
-      setMediaUrl('');
-      setMessage('Backend connection failed. Please try again.');
-    }
+  if (!url.trim()) {
+    setMediaUrl('');
+    return setMessage('Please paste a link first.');
   }
 
+  setMessage('Starting download...');
+  setProgress(0);
+  setDownloading(true);
+  setMediaUrl('');
+
+  try {
+    const response = await fetch('http://localhost:4002/api/download', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ url: url.trim(), quality })
+    });
+
+    const data = await response.json();
+
+    setPlatform(data.platform || '');
+
+    if (!data.ok) {
+      setMessage(data.message || 'Download failed.');
+      setDownloading(false);
+      return;
+    }
+
+    const id = data.id;
+    setMessage('Downloading...');
+
+    while (true) {
+      await new Promise(resolve => setTimeout(resolve, 500));
+
+      const progressResponse = await fetch(
+        `http://localhost:4002/api/progress/${id}`
+      );
+
+      const progressData = await progressResponse.json();
+
+      if (!progressData.ok) {
+        throw new Error('Progress check failed.');
+      }
+
+      setProgress(progressData.percent || 0);
+      setDownloadSpeed(progressData.speed || '0 B/s');
+
+      if (progressData.done) {
+        if (progressData.error) {
+          throw new Error(progressData.error);
+        }
+
+        setProgress(100);
+        setMediaUrl(
+          `http://localhost:4002/api/downloads/${encodeURIComponent(progressData.filename)}`
+        );
+
+        setMessage('Download completed successfully.');
+        setDownloading(false);
+        break;
+      }
+    }
+
+  } catch (error) {
+    setMessage(error.message || 'Backend connection failed. Please try again.');
+    setDownloading(false);
+  }
+}
   return <main>
     <nav className="nav"><a className="brand" href="#"><span className="brand-mark">M</span> Media<span>X</span></a><span className="nav-tag">SMART MEDIA TOOLS</span></nav>
     <section className="hero">
@@ -53,6 +96,16 @@ setMediaUrl(data.ok && isDirectMedia ? url.trim() : '');
       <p className="sub">A clean place to access media you own or have permission to download.</p>
       <form className="download-box" onSubmit={checkLink}>
         <div className="input-row"><Link2 size={21}/><input value={url} onChange={e=>setUrl(e.target.value)} placeholder="Paste a media link here..." aria-label="Media URL"/><button type="submit"><ArrowDownToLine size={18}/> Continue</button></div>
+        <div className="quality-row">
+          <label htmlFor="quality">Video Quality</label>
+          <select id="quality" value={quality} onChange={e => setQuality(e.target.value)}>
+            <option value="best">Best Available</option>
+            <option value="360">360p</option>
+            <option value="480">480p</option>
+            <option value="720">720p</option>
+            <option value="1080">1080p</option>
+          </select>
+        </div>
         <div className="box-foot"><span><ShieldCheck size={14}/> Privacy-conscious</span><span>Links are not stored</span></div>
       </form>
       {message && <p className="notice">{message}</p>}
