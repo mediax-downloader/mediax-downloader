@@ -10,13 +10,12 @@ const app = express();
 const downloadProgress = {};
 const PORT = process.env.PORT || 4001;
 
-const DOWNLOAD_DIR = path.join(
-  process.env.HOME,
-  'storage/shared/Download/MediaX'
+const DOWNLOAD_DIR = process.env.DOWNLOAD_DIR || path.join(
+  process.cwd(),
+  'downloads'
 );
 
 fs.mkdirSync(DOWNLOAD_DIR, { recursive: true });
-
 app.use(cors());
 app.use(express.json({ limit: '10kb' }));
 
@@ -146,7 +145,7 @@ downloadProgress[id] = {
   ];
 
   const downloadProcess = spawn(
-    '/data/data/com.termux/files/usr/bin/yt-dlp',
+process.env.YT_DLP_PATH || 'yt-dlp',
     args
   );
 
