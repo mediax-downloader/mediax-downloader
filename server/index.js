@@ -185,9 +185,8 @@ process.env.YT_DLP_PATH || 'yt-dlp',
 
     if (code !== 0) {
       console.error('yt-dlp error:', errorOutput);
+      downloadProgress[id].error = errorOutput.slice(-500);
       downloadProgress[id].done = true;
-      downloadProgress[id].error =
-        'Download failed. This link may be unavailable or unsupported.';
       return;
     }
 
