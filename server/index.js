@@ -137,7 +137,7 @@ downloadProgress[id] = {
     '--newline',
 '--progress',
     '--restrict-filenames',
-    '--js-runtimes', 'deno',
+    '--js-runtimes', 'node',
     '--remote-components', 'ejs:github',
     '-f', format,
     '-o', output,
