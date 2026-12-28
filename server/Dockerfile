@@ -8,7 +8,7 @@ RUN apt-get update && apt-get install -y \
     && rm -rf /var/lib/apt/lists/*
 
 RUN pip3 install --break-system-packages --no-cache-dir -U "yt-dlp[default]"
-
+RUN yt-dlp --version
 WORKDIR /app
 
 COPY package*.json ./
