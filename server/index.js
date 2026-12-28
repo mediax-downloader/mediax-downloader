@@ -221,6 +221,7 @@ app.get("/api/downloads/:filename", (req, res) => {
 
 app.listen(PORT, '0.0.0.0', () => {
   console.log(`MediaX API running on port ${PORT}`);
+  console.log('NODE VERSION:', process.version);
   const v = spawn(process.env.YT_DLP_PATH || 'yt-dlp', ['--version']);
   v.stdout.on('data', d => console.log('YT-DLP VERSION:', d.toString().trim()));
 });
