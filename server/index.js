@@ -212,6 +212,22 @@ process.env.YT_DLP_PATH || 'yt-dlp',
     message: 'Download started.'
   });
 });
+app.get('/api/diagnostics/youtube', async (_req, res) => {
+  try {
+    const response = await fetch('https://www.youtube.com/', {
+      signal: AbortSignal.timeout(10000)
+    });
+
+    await response.body?.cancel();
+
+    res.json({ ok: true, status: response.status });
+  } catch (error) {
+    res.status(502).json({
+      ok: false,
+      error: error.name === 'TimeoutError' ? 'timeout' : error.message
+    });
+  }
+});
 app.get("/api/downloads/:filename", (req, res) => {
   const filename = path.basename(req.params.filename);
   const filePath = path.join(DOWNLOAD_DIR, filename);
