@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://mediax-downloader-psi.vercel.app/sitemap.xml

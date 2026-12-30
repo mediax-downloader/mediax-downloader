@@ -1,0 +1,5 @@
+# MediaX Downloader
+> Save videos you own or have permission to save, from Instagram, Facebook, X and Pinterest.
+
+## Pages
+- [Home](https://mediax-downloader-psi.vercel.app/): paste a link and download
