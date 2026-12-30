@@ -112,16 +112,10 @@ app.post('/api/download', (req, res) => {
   }
 
   const quality = req.body?.quality || 'best';
-  const formats = {
-    best: 'bestvideo+bestaudio/best',
-    '360': 'best[height<=360][ext=mp4]/best[height<=360]/best',
-    '480': 'best[height<=480][ext=mp4]/best[height<=480]/best',
-    '720': 'best[height<=720][ext=mp4]/best[height<=720]/best',
-    '1080': 'best[height<=1080][ext=mp4]/best[height<=1080]/best'
-  };
-const format = result.platform === 'Pinterest'
-  ? 'bestvideo+bestaudio/best'
-  : (formats[quality] || formats.best);
+  const format = 'bv*+ba/b';
+  const sortRes = ['360', '480', '720', '1080'].includes(quality)
+    ? `res:${quality}`
+    : 'res';
   const id = randomUUID();
   const output = path.join(DOWNLOAD_DIR, `${id}.%(ext)s`);
 downloadProgress[id] = {
@@ -140,6 +134,8 @@ downloadProgress[id] = {
     '--js-runtimes', 'node',
     '--remote-components', 'ejs:github',
     '-f', format,
+    '-S', `${sortRes},vcodec:h264,acodec:aac`,
+    '--merge-output-format', 'mp4',
     '-o', output,
     result.url
   ];
