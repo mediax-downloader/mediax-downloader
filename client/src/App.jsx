@@ -1,10 +1,9 @@
 import React, { useState } from 'react';
-import { ArrowDownToLine, Link2, ShieldCheck, Zap, Smartphone, Instagram, Youtube, Facebook, Twitter, Image } from 'lucide-react';
+import { ArrowDownToLine, Link2, ShieldCheck, Zap, Smartphone, Instagram, Facebook, Twitter, Image } from 'lucide-react';
 
 const platforms = [
 { name: 'Instagram', detail: 'Reels · Stories · Videos', icon: Instagram },
   { name: 'Facebook', detail: 'Videos · Reels', icon: Facebook },
-  { name: 'YouTube', detail: 'Videos · Shorts', icon: Youtube },
   { name: 'Twitter / X', detail: 'Videos', icon: Twitter },
   { name: 'Pinterest', detail: 'Pins · Videos', icon: Image }
 ];
