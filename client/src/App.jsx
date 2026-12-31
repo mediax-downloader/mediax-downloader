@@ -133,7 +133,7 @@ setMediaUrl(
       {message && <p className="notice">{message}</p>}
       {theme && <p className="notice platform-badge">Platform: {theme[1]}</p>}
 {mediaUrl && <a href={mediaUrl} download className="notice media-link">⬇ Download Media</a>}     
- <div className="trust"><span><Zap size={16}/> Lightweight</span><span><Smartphone size={16}/> Mobile-first</span><span><ShieldCheck size={16}/> Permission-based</span></div>
+ <p><a href="/mediax.apk" download="MediaX.apk" className="notice">⬇ Download Android App</a></p><div className="trust"><span><Zap size={16}/> Lightweight</span><span><Smartphone size={16}/> Mobile-first</span><span><ShieldCheck size={16}/> Permission-based</span></div>
     </section>
     <section className="platform-section"><div className="section-heading"><div><div className="eyebrow">SUPPORTED PLATFORMS</div><h2>One place. Multiple platforms.</h2></div><p>Support depends on each platform's terms and available official methods.</p></div>
       <div className="grid">{platforms.map(({name,detail,icon:Icon})=><React.Fragment key={name}><article className="platform"><div className="platform-icon"><Icon size={22}/></div><div><h3>{name}</h3><p>{detail}</p></div><span className="arrow">↗</span></article><img src={`/guide-${name.split(' ')[0].toLowerCase()}.jpg`} alt={`${name} download steps`} loading="lazy" style={{gridColumn:'1 / -1',width:'100%',borderRadius:10,marginBottom:14}}/></React.Fragment>)}</div>
