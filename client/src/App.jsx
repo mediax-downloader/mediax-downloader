@@ -13,6 +13,7 @@ export default function App() {
   const [message, setMessage] = useState('');
   const [mediaUrl, setMediaUrl] = useState('');
   const [platform, setPlatform] = useState('');
+  const [guide, setGuide] = useState(null);
   const [quality, setQuality] = useState('best');
 const [progress, setProgress] = useState(0);
 const [downloading, setDownloading] = useState(false);
@@ -112,7 +113,9 @@ setMediaUrl(
  <div className="trust"><span><Zap size={16}/> Lightweight</span><span><Smartphone size={16}/> Mobile-first</span><span><ShieldCheck size={16}/> Permission-based</span></div>
     </section>
     <section className="platform-section"><div className="section-heading"><div><div className="eyebrow">SUPPORTED PLATFORMS</div><h2>One place. Multiple platforms.</h2></div><p>Support depends on each platform's terms and available official methods.</p></div>
-      <div className="grid">{platforms.map(({name,detail,icon:Icon})=><article className="platform" key={name}><div className="platform-icon"><Icon size={22}/></div><div><h3>{name}</h3><p>{detail}</p></div><span className="arrow">↗</span></article>)}</div>
+      <div className="grid">{platforms.map(({name,detail,icon:Icon})=><article className="platform" key={name} style={{cursor:'pointer'}} role="button" tabIndex={0} onClick={()=>setGuide(guide===name?null:name)}><div className="platform-icon"><Icon size={22}/></div><div><h3>{name}</h3><p>{detail}</p></div><span className="arrow">↗</span></article>)}</div>
+      <p className="notice">Download karne ka tarika dekhne ke liye platform par tap karein.</p>
+      {guide && <div><a href={`/guide-${guide.split(' ')[0].toLowerCase()}.jpg`} target="_blank" rel="noreferrer"><img src={`/guide-${guide.split(' ')[0].toLowerCase()}.jpg`} alt={`${guide} video download steps`} style={{width:'100%',borderRadius:10}}/></a><p className="notice">Image par tap karke badi dekhein. Site par link paste karke Continue dabayein, phir Download Media.</p></div>}
     </section>
     <footer><span className="brand small"><span className="brand-mark">M</span> Media<span>X</span></span><p>Only download content you own or are authorized to save. Respect copyright, privacy, and platform terms.</p><small>© 2026 MediaX Downloader · Starter version</small></footer>
   </main>
