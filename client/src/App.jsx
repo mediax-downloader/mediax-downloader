@@ -8,6 +8,28 @@ const platforms = [
   { name: 'Pinterest', detail: 'Pins · Videos', icon: Image }
 ];
 
+// Same domain list as the server's validateUrl
+const themeDomains = {
+  'instagram.com': ['instagram', 'Instagram'],
+  'facebook.com': ['facebook', 'Facebook'],
+  'fb.watch': ['facebook', 'Facebook'],
+  'pinterest.com': ['pinterest', 'Pinterest'],
+  'pin.it': ['pinterest', 'Pinterest'],
+  'twitter.com': ['x', 'X'],
+  'x.com': ['x', 'X'],
+};
+function themeFor(value) {
+  try {
+    const { protocol, hostname } = new URL(value.trim());
+    if (protocol !== 'http:' && protocol !== 'https:') return null;
+    const host = hostname.toLowerCase().replace(/^www\./, '');
+    const found = Object.entries(themeDomains).find(([d]) => host === d || host.endsWith('.' + d));
+    return found ? found[1] : null;
+  } catch {
+    return null;
+  }
+}
+
 export default function App() {
   const [url, setUrl] = useState('');
   const [message, setMessage] = useState('');
@@ -18,6 +40,7 @@ export default function App() {
 const [progress, setProgress] = useState(0);
 const [downloading, setDownloading] = useState(false);
 const [downloadSpeed, setDownloadSpeed] = useState('');
+const theme = themeFor(url);
 async function checkLink(e) {
   e.preventDefault();
 
@@ -87,7 +110,7 @@ setMediaUrl(
     setDownloading(false);
   }
 }
-  return <main>
+  return <main data-platform={theme?.[0]}>
     <nav className="nav"><a className="brand" href="#"><span className="brand-mark">M</span> Media<span>X</span></a><span className="nav-tag">SMART MEDIA TOOLS</span></nav>
     <section className="hero">
       <div className="pill"><span className="pulse"></span> SIMPLE · FAST · RESPONSIBLE</div>
@@ -108,8 +131,8 @@ setMediaUrl(
         <div className="box-foot"><span><ShieldCheck size={14}/> Privacy-conscious</span><span>Links are not stored</span></div>
       </form>
       {message && <p className="notice">{message}</p>}
-      {platform && <p className="notice">Platform: {platform}</p>}
-{mediaUrl && <a href={mediaUrl} download className="notice">⬇ Download Media</a>}     
+      {theme && <p className="notice platform-badge">Platform: {theme[1]}</p>}
+{mediaUrl && <a href={mediaUrl} download className="notice media-link">⬇ Download Media</a>}     
  <div className="trust"><span><Zap size={16}/> Lightweight</span><span><Smartphone size={16}/> Mobile-first</span><span><ShieldCheck size={16}/> Permission-based</span></div>
     </section>
     <section className="platform-section"><div className="section-heading"><div><div className="eyebrow">SUPPORTED PLATFORMS</div><h2>One place. Multiple platforms.</h2></div><p>Support depends on each platform's terms and available official methods.</p></div>
