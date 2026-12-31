@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "app.vercel.mediax_downloader_psi.twa",
+        "sha256_cert_fingerprints": ["CA:C1:54:FB:93:2C:F8:5A:69:BA:82:A2:CE:8F:D0:F7:5A:39:B9:AA:27:A0:81:CD:82:FC:22:67:35:8A:BA:C7"]
+      }
+    }]
